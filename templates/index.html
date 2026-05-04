@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image Captioning App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="app-shell">
+            <header class="header">
+                <div>
+                    <p class="eyebrow">AI image captioning</p>
+                    <h1>Image Captioning App</h1>
+                    <p>Upload an image and generate a one-sentence caption with Qwen through Hugging Face.</p>
+                </div>
+            </header>
+
+            <form class="upload-form" action="/" method="post" enctype="multipart/form-data">
+                <label class="file-picker" for="image">
+                    <span class="file-icon" aria-hidden="true">+</span>
+                    <span class="file-copy">
+                        <strong>Choose an image</strong>
+                        <small id="file-name">JPG, PNG, GIF, or BMP</small>
+                    </span>
+                    <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.gif,.bmp,image/*" required>
+                </label>
+                <button type="submit">Predict Caption</button>
+            </form>
+
+            {% if error %}
+                <div class="message error">{{ error }}</div>
+            {% endif %}
+
+            {% if preview_url %}
+                <section class="preview-section">
+                    <div class="section-heading">
+                        <h2>Preview</h2>
+                        {% if image_info %}
+                            <p>{{ image_info }}</p>
+                        {% endif %}
+                    </div>
+                    <img src="{{ preview_url }}" alt="Uploaded preview">
+                </section>
+            {% endif %}
+
+            {% if caption %}
+                <section class="caption-box">
+                    <div class="section-heading">
+                        <h2>Caption</h2>
+                    </div>
+                    <p class="generated-caption">{{ caption }}</p>
+                </section>
+            {% endif %}
+
+            <footer class="details">
+                <p>Model: {{ model_name }}</p>
+                <p>Supported formats: JPG, JPEG, PNG, GIF, BMP</p>
+            </footer>
+        </section>
+    </main>
+    <script>
+        const input = document.getElementById("image");
+        const fileName = document.getElementById("file-name");
+
+        input.addEventListener("change", () => {
+            fileName.textContent = input.files.length ? input.files[0].name : "JPG, PNG, GIF, or BMP";
+        });
+    </script>
+</body>
+</html>
