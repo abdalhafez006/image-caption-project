@@ -59,7 +59,20 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==================== MODEL CONFIGURATION ====================
-MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen3.6-35B-A3B:featherless-ai")
+def get_setting(name, default=None):
+    """
+    Read settings from Streamlit Secrets first, then local environment variables.
+    """
+    try:
+        if name in st.secrets:
+            return st.secrets[name]
+    except Exception:
+        pass
+
+    return os.getenv(name, default)
+
+
+MODEL_NAME = get_setting("MODEL_NAME", "Qwen/Qwen3.6-35B-A3B:featherless-ai")
 
 # ==================== UTILITY FUNCTIONS ====================
 @st.cache_resource
@@ -67,10 +80,10 @@ def load_hf_client():
     """
     Create the Hugging Face Inference API client once and cache it.
     """
-    hf_token = os.getenv("HF_TOKEN")
+    hf_token = get_setting("HF_TOKEN")
 
     if not hf_token or hf_token == "your_huggingface_token_here":
-        st.error("Set HF_TOKEN in your .env file before generating captions.")
+        st.error("Set HF_TOKEN in Streamlit Secrets or your local .env file before generating captions.")
         return None
 
     return InferenceClient(api_key=hf_token)
@@ -121,7 +134,16 @@ def generate_caption(image):
         return completion.choices[0].message.content
 
     except Exception as e:
-        st.error(f"Error generating caption: {str(e)}")
+        error_text = str(e)
+
+        if "401 Unauthorized" in error_text or "Invalid username or password" in error_text:
+            st.error(
+                "Hugging Face rejected the token. Check that HF_TOKEN is a valid token in "
+                "Streamlit Secrets and that it has access to Inference Providers."
+            )
+        else:
+            st.error(f"Error generating caption: {error_text}")
+
         return None
 
 
